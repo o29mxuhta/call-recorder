@@ -49,6 +49,8 @@ data class AppSettings(
     val voipDisabledApps: Set<String> = emptySet(),
     /** Apps that have been seen making an internet call, listed in Settings for selection. */
     val voipSeenApps: Set<String> = emptySet(),
+    /** Absolute path of the folder recordings are saved to; null keeps them in private storage. */
+    val recordingsDir: String? = null,
 )
 
 class SettingsStore(context: Context) {
@@ -71,6 +73,7 @@ class SettingsStore(context: Context) {
             hideSetupHints = prefs.getBoolean("hideSetupHints", d.hideSetupHints),
             voipDisabledApps = prefs.getStringSet("voipDisabledApps", null)?.toSet() ?: d.voipDisabledApps,
             voipSeenApps = prefs.getStringSet("voipSeenApps", null)?.toSet() ?: d.voipSeenApps,
+            recordingsDir = prefs.getString("recordingsDir", null),
         )
     }
 
@@ -89,6 +92,7 @@ class SettingsStore(context: Context) {
             .putBoolean("hideSetupHints", v.hideSetupHints)
             .putStringSet("voipDisabledApps", v.voipDisabledApps)
             .putStringSet("voipSeenApps", v.voipSeenApps)
+            .putString("recordingsDir", v.recordingsDir)
             .apply()
         _flow.value = v
     }
