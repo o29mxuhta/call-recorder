@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Recordings can be saved to a folder you choose (Settings → Storage → Recordings folder, also
+  offered in the setup checklist). Needs the optional "all files access" permission; without it,
+  recordings stay in private storage. Older recordings stay where they were. Still no internet
+  permission.
 - The accessibility service now receives window-state events, only to learn which app is in the
   foreground (package name, no content). Still no internet permission.
 
