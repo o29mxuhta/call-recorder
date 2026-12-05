@@ -114,6 +114,22 @@ class RecorderAccessibilityService : AccessibilityService() {
     /** The turned-off internet call is skipped for as long as it lasts; phone calls are unaffected. */
     private var voipSkipped = false
 
+    /**
+     * A phone call came in during an internet call. The audio mode then bounces through several
+     * values, so the internet call's app and decision are kept until nothing has been going on
+     * for a while, instead of being dropped the moment the mode changes.
+     */
+    private var holdEpisode = false
+
+    private val episodeResetRunnable = Runnable {
+        if (!callActive()) {
+            DiagLog.log("internet call episode over (app=$voipEpisodePackage)")
+            voipEpisodePackage = null
+            voipSkipped = false
+            holdEpisode = false
+        }
+    }
+
     private var phoneWasActive = false
     private var phoneEndedAt = 0L
 
@@ -166,6 +182,10 @@ class RecorderAccessibilityService : AccessibilityService() {
         if (session == null && wantedKind() == kind) {
             if (kind == CallKind.VOIP) {
                 val pkg = voipEpisodePackage ?: foregroundPackage
+                DiagLog.log(
+                    "internet call: app=$pkg (episode=$voipEpisodePackage, foreground=$foregroundPackage, " +
+                        "last=$lastVoipPackage, skipped=$voipSkipped)"
+                )
                 if (pkg != null) {
                     // Offer apps that make a call for selection in Settings, even a turned-off
                     // one, so it can be turned back on there. Only apps with the Phone
@@ -320,10 +340,18 @@ class RecorderAccessibilityService : AccessibilityService() {
         val phoneNow = phoneCallActive()
         if (phoneWasActive && !phoneNow) phoneEndedAt = System.currentTimeMillis()
         phoneWasActive = phoneNow
-        if (!active) {
+        if (phoneNow && (voipEpisodePackage != null || voipSkipped)) holdEpisode = true
+        if (active) {
+            main.removeCallbacks(episodeResetRunnable)
+        } else {
             suppressedForThisCall = false
-            voipEpisodePackage = null
-            voipSkipped = false
+            if (holdEpisode) {
+                main.removeCallbacks(episodeResetRunnable)
+                main.postDelayed(episodeResetRunnable, RESUME_WINDOW_MS)
+            } else {
+                voipEpisodePackage = null
+                voipSkipped = false
+            }
         }
         if (!phoneCallActive() && awaitingCallEnd.isNotEmpty()) {
             val now = System.currentTimeMillis()
