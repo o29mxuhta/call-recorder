@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The app list only shows apps that hold the Phone permission, and an app turned off stays off for
+  the whole call even if you switch to another app.
 - Recordings can be saved to a folder you choose (Settings → Storage → Recordings folder, also
   offered in the setup checklist). Needs the optional "all files access" permission; without it,
   recordings stay in private storage. Older recordings stay where they were. Still no internet
