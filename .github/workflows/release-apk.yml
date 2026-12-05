@@ -19,6 +19,18 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > release.jks
+          {
+            echo "signing.storeFile=release.jks"
+            echo "signing.storePassword=$KS_PASS"
+            echo "signing.keyAlias=callrecorder"
+            echo "signing.keyPassword=$KS_PASS"
+          } >> local.properties
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest
       - name: Build release APK
@@ -35,5 +47,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete v1.2-recfolder.3 --yes --cleanup-tag || true
-          gh release create v1.2-recfolder.3 call-recorder-rec-folder.apk --prerelease --target "$GITHUB_SHA" --title "1.2 + app selection + recordings folder (test build)" --notes "Test build, fork only."
+          gh release delete v1.2-recfolder.4 --yes --cleanup-tag || true
+          gh release create v1.2-recfolder.4 call-recorder-rec-folder.apk --prerelease --target "$GITHUB_SHA" --title "1.2 + app selection + recordings folder (test build)" --notes "Test build, fork only."
