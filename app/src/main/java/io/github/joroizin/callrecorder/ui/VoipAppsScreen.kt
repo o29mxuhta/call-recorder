@@ -57,8 +57,6 @@ private val KNOWN_VOIP_APPS = linkedMapOf(
 )
 
 private val PHONE_PERMISSIONS = listOf(
-    // Any app that carries a call (also a browser page) is allowed to record audio.
-    "android.permission.RECORD_AUDIO",
     "android.permission.READ_PHONE_STATE",
     "android.permission.CALL_PHONE",
     "android.permission.READ_CALL_LOG",
@@ -66,7 +64,7 @@ private val PHONE_PERMISSIONS = listOf(
     "android.permission.READ_PHONE_NUMBERS",
 )
 
-/** Whether the app has been granted a permission a calling app needs: the microphone or the Phone group. */
+/** Whether the app has been granted any permission of the Phone group. */
 fun hasPhonePermission(pm: PackageManager, pkg: String): Boolean =
     PHONE_PERMISSIONS.any { pm.checkPermission(it, pkg) == PackageManager.PERMISSION_GRANTED }
 
@@ -165,6 +163,7 @@ private fun loadVoipApps(context: Context, seenApps: Set<String>): List<VoipAppE
     val pm = context.packageManager
     val entries = LinkedHashMap<String, VoipAppEntry>()
     for ((pkg, fallback) in KNOWN_VOIP_APPS) {
+        if (!hasPhonePermission(pm, pkg)) continue
         try {
             val info = pm.getApplicationInfo(pkg, 0)
             entries[pkg] = VoipAppEntry(
@@ -177,7 +176,7 @@ private fun loadVoipApps(context: Context, seenApps: Set<String>): List<VoipAppE
         }
     }
     for (pkg in seenApps.sorted()) {
-        if (pkg in entries) continue
+        if (pkg in entries || !hasPhonePermission(pm, pkg)) continue
         val label = try {
             pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString().ifBlank { pkg }
         } catch (_: PackageManager.NameNotFoundException) {
