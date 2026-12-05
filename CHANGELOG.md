@@ -5,7 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
-Nothing yet.
+### Added
+
+- **Settings → Internet calls → Choose apps**: turn recording on or off per calling app. Apps
+  that are off are not recorded; apps not listed are recorded as before. Known calling apps show
+  when installed, any other app appears after its first internet call.
+
+### Changed
+
+- The accessibility service now receives window-state events, only to learn which app is in the
+  foreground (package name, no content). Still no internet permission.
 
 ## 1.2 - 2026-12-02
 
