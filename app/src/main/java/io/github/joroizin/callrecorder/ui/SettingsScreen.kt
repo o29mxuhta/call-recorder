@@ -169,6 +169,27 @@ fun SettingsScreen(
             }
 
             SectionTitle("Storage")
+            val pickFolder = rememberFolderPicker(onStatusChanged)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = pickFolder)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text("Recordings folder", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        (settings.recordingsDir ?: "Private app storage") +
+                            if (settings.recordingsDir != null && !status.storage) {
+                                ". Storage access is off, so new recordings go to private storage."
+                            } else "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text("Change", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+            }
             RetentionRow(
                 current = settings.retention,
                 startTimes = recordings.map { it.startedAt },
@@ -187,8 +208,8 @@ fun SettingsScreen(
 
             SectionTitle("Privacy")
             Text(
-                "Recordings are stored in this app's private storage and never leave the phone unless you " +
-                    "share or save a copy. The app has no internet permission and is excluded from cloud backup. " +
+                "Recordings are stored in the folder you chose (or this app's private storage until you " +
+                    "choose one) and never leave the phone unless you share or save a copy. The app has no internet permission and is excluded from cloud backup. " +
                     "Uninstalling the app deletes all recordings.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
