@@ -165,7 +165,6 @@ private fun loadVoipApps(context: Context, seenApps: Set<String>): List<VoipAppE
     val pm = context.packageManager
     val entries = LinkedHashMap<String, VoipAppEntry>()
     for ((pkg, fallback) in KNOWN_VOIP_APPS) {
-        if (!hasPhonePermission(pm, pkg)) continue
         try {
             val info = pm.getApplicationInfo(pkg, 0)
             entries[pkg] = VoipAppEntry(
@@ -178,7 +177,7 @@ private fun loadVoipApps(context: Context, seenApps: Set<String>): List<VoipAppE
         }
     }
     for (pkg in seenApps.sorted()) {
-        if (pkg in entries || !hasPhonePermission(pm, pkg)) continue
+        if (pkg in entries) continue
         val label = try {
             pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString().ifBlank { pkg }
         } catch (_: PackageManager.NameNotFoundException) {
