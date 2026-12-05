@@ -18,7 +18,7 @@ class App : Application() {
         super.onCreate()
         DiagLog.init(this)
         settings = SettingsStore(this)
-        store = RecordingStore(this)
+        store = RecordingStore(this) { settings.flow.value.recordingsDir }
         // The process has just started, so nothing can be recording: any row still marked
         // in-progress belongs to a recording that was cut off (crash / reboot) and is unplayable.
         store.removeUnfinished()
