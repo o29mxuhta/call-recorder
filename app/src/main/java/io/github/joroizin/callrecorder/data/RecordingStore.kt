@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.os.Environment
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
@@ -48,8 +49,33 @@ data class Recording(
  * Recordings live in app-private internal storage (filesDir/recordings); nothing else on the
  * device can read them unless the user explicitly shares or exports one.
  */
-class RecordingStore(context: Context) {
-    val dir: File = File(context.filesDir, "recordings").apply { mkdirs() }
+class RecordingStore(context: Context, private val customDir: () -> String? = { null }) {
+    /** Private storage: where recordings go until a folder is chosen, and where older ones stay. */
+    private val internalDir: File = File(context.filesDir, "recordings").apply { mkdirs() }
+
+    /**
+     * Where new recordings are written: the folder the user chose when all-files access is
+     * granted and the folder is usable, otherwise private storage.
+     */
+    val dir: File
+        get() {
+            val path = customDir()
+            if (path != null && Environment.isExternalStorageManager()) {
+                val d = File(path)
+                if ((d.isDirectory || d.mkdirs()) && d.canWrite()) return d
+            }
+            return internalDir
+        }
+
+    /** Finds a recording's file, whichever folder it was saved in. */
+    private fun locate(name: String): File {
+        val current = File(dir, name)
+        if (current.exists()) return current
+        val old = File(internalDir, name)
+        if (old.exists()) return old
+        val chosen = customDir()?.let { File(it, name) }
+        return if (chosen != null && chosen.exists()) chosen else current
+    }
 
     private val db = Db(context.applicationContext)
     private val _recordings = MutableStateFlow<List<Recording>>(emptyList())
@@ -60,15 +86,16 @@ class RecordingStore(context: Context) {
         reload()
     }
 
-    fun fileOf(recording: Recording) = File(dir, recording.fileName)
+    fun fileOf(recording: Recording) = locate(recording.fileName)
 
     /** Reserves a row and a file for a recording that is about to start. */
     @Synchronized
     fun begin(startedAt: Long, kind: CallKind, source: Source = Source.MIC): Pair<Long, File> {
         val base = FILE_STAMP.format(Date(startedAt))
+        val target = dir
         var name = "$base.m4a"
         var n = 2
-        while (File(dir, name).exists()) name = "${base}_${n++}.m4a"
+        while (File(target, name).exists() || File(internalDir, name).exists()) name = "${base}_${n++}.m4a"
         val id = db.writableDatabase.insertOrThrow(TABLE, null, ContentValues().apply {
             put("file", name)
             put("started_at", startedAt)
@@ -79,7 +106,7 @@ class RecordingStore(context: Context) {
             put("silenced", 0)
             put("source", source.name)
         })
-        return id to File(dir, name)
+        return id to File(target, name)
     }
 
     @Synchronized
@@ -104,7 +131,8 @@ class RecordingStore(context: Context) {
         val label = sanitize(name ?: number)
         if (label.isNotEmpty()) {
             val renamed = current.removeSuffix(".m4a") + "_$label.m4a"
-            if (File(dir, current).renameTo(File(dir, renamed))) values.put("file", renamed)
+            val from = locate(current)
+            if (from.renameTo(File(from.parentFile, renamed))) values.put("file", renamed)
         }
         db.writableDatabase.update(TABLE, values, "id = ?", arrayOf(id.toString()))
         reload()
@@ -133,7 +161,7 @@ class RecordingStore(context: Context) {
     }
 
     private fun deleteRow(id: Long) {
-        fileName(id)?.let { File(dir, it).delete() }
+        fileName(id)?.let { locate(it).delete() }
         db.writableDatabase.delete(TABLE, "id = ?", arrayOf(id.toString()))
     }
 
@@ -169,7 +197,7 @@ class RecordingStore(context: Context) {
                     direction = runCatching { Direction.valueOf(c.getString(5)) }.getOrDefault(Direction.UNKNOWN),
                     number = c.getString(6),
                     name = c.getString(7),
-                    sizeBytes = File(dir, file).length(),
+                    sizeBytes = locate(file).length(),
                     silencedPercent = c.getInt(8),
                     source = runCatching { Source.valueOf(c.getString(9)) }.getOrDefault(Source.MIC),
                 )
