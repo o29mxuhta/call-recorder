@@ -57,6 +57,8 @@ private val KNOWN_VOIP_APPS = linkedMapOf(
 )
 
 private val PHONE_PERMISSIONS = listOf(
+    // Any app that carries a call (also a browser page) is allowed to record audio.
+    "android.permission.RECORD_AUDIO",
     "android.permission.READ_PHONE_STATE",
     "android.permission.CALL_PHONE",
     "android.permission.READ_CALL_LOG",
@@ -64,7 +66,7 @@ private val PHONE_PERMISSIONS = listOf(
     "android.permission.READ_PHONE_NUMBERS",
 )
 
-/** Whether the app has been granted any permission of the Phone group. */
+/** Whether the app has been granted a permission a calling app needs: the microphone or the Phone group. */
 fun hasPhonePermission(pm: PackageManager, pkg: String): Boolean =
     PHONE_PERMISSIONS.any { pm.checkPermission(it, pkg) == PackageManager.PERMISSION_GRANTED }
 
