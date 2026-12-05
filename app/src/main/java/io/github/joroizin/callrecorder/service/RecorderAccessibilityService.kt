@@ -1,5 +1,6 @@
 package io.github.joroizin.callrecorder.service
 
+import io.github.joroizin.callrecorder.ui.hasPhonePermission
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
@@ -189,6 +190,13 @@ class RecorderAccessibilityService : AccessibilityService() {
                     // Offer apps that make a call for selection in Settings, even a turned-off
                     // one, so it can be turned back on there. Only apps with the Phone
                     // permission are offered.
+                    if (!hasPhonePermission(packageManager, pkg)) {
+                        // Not a calling app (a browser page, a video app): never offered in
+                        // Settings, so it cannot be chosen and is not recorded.
+                        DiagLog.log("internet call not recorded: $pkg has no Phone permission")
+                        voipSkipped = true
+                        return@Runnable
+                    }
                     app.settings.addVoipSeenApp(pkg)
                     if (pkg in app.settings.flow.value.voipDisabledApps) {
                         DiagLog.log("internet call not recorded: $pkg is turned off in Settings")
