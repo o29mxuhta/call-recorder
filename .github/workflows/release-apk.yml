@@ -47,5 +47,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete v1.2-recfolder.6 --yes --cleanup-tag || true
-          gh release create v1.2-recfolder.6 call-recorder-rec-folder.apk --prerelease --target "$GITHUB_SHA" --title "1.2 + app selection + recordings folder (test build)" --notes "Test build, fork only."
+          gh release delete v1.2-recfolder.7 --yes --cleanup-tag || true
+          gh release create v1.2-recfolder.7 call-recorder-rec-folder.apk --prerelease --target "$GITHUB_SHA" --title "1.2 + app selection + recordings folder (test build)" --notes "Test build, fork only."
