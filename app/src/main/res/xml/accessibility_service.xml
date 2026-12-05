@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No accessibilityEventTypes and canRetrieveWindowContent=false: the service receives no UI
-     events and cannot read the screen. It only needs to *exist* as an enabled service. -->
+<!-- Only typeWindowStateChanged: the service sees the package name of the app that moves to the
+     foreground, which per-app internet-call selection needs to know which app a call belongs to.
+     It receives no other events and canRetrieveWindowContent=false, so it cannot read the screen. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canRetrieveWindowContent="false"
     android:description="@string/a11y_description"
