@@ -18,9 +18,26 @@
          and started it, to run the capture code with ADB (shell) privileges. Unused otherwise. -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
-    <!-- Only to tell "Shizuku is not installed" from "installed but not running" in Settings. -->
+    <!-- Only to tell "Shizuku is not installed" from "installed but not running" in Settings,
+         and to list installed calling apps for per-app internet-call selection. -->
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="org.telegram.messenger.web" />
+        <package android:name="com.facebook.orca" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.viber.voip" />
+        <package android:name="jp.naver.line.android" />
+        <package android:name="com.tencent.mm" />
+        <package android:name="com.discord" />
+        <package android:name="com.skype.raider" />
+        <package android:name="com.google.android.apps.meetings" />
+        <package android:name="us.zoom.videomeetings" />
+        <package android:name="com.microsoft.teams" />
+        <package android:name="com.Slack" />
     </queries>
 
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
@@ -48,8 +65,10 @@
         <!--
             The accessibility service is the whole trick: Android's audio policy silences every
             ordinary app's microphone capture during a call, except for an enabled accessibility
-            service capturing with the VOICE_RECOGNITION source. The service declares no event
-            types and cannot retrieve window content, so it sees nothing on screen.
+            service capturing with the VOICE_RECOGNITION source. The only events the service
+            receives are window-state changes (which app is in front, used for per-app
+            internet-call selection); it cannot retrieve window content, so it sees nothing
+            on screen.
         -->
         <service
             android:name=".service.RecorderAccessibilityService"
