@@ -242,10 +242,27 @@ class RecorderAccessibilityService : AccessibilityService() {
             val pkg = event.packageName?.toString()
             // System UI, the keyboard and similar windows are not the calling app.
             if (!pkg.isNullOrEmpty() && pkg != packageName && pkg != "android" &&
-                pkg != "com.android.systemui" && !pkg.contains("inputmethod")
+                pkg != "com.android.systemui" && !pkg.contains("inputmethod") &&
+                !isHomeOrDialer(pkg)
             ) {
                 foregroundPackage = pkg
             }
+        }
+    }
+
+    /**
+     * The home screen and the dialer are where the user lands after leaving an app or ending a
+     * phone call, never the app of an internet call, so they must not take over its attribution.
+     */
+    private fun isHomeOrDialer(pkg: String): Boolean {
+        if (pkg.contains("dialer") || pkg.contains("incallui") || pkg == "com.android.server.telecom") {
+            return true
+        }
+        return try {
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            packageManager.queryIntentActivities(home, 0).any { it.activityInfo?.packageName == pkg }
+        } catch (_: Exception) {
+            false
         }
     }
 
