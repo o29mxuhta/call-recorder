@@ -57,6 +57,7 @@ fun SettingsScreen(
     onStatusChanged: () -> Unit,
     onBack: () -> Unit,
     onOpenDiagnostics: () -> Unit,
+    onOpenVoipApps: () -> Unit = {},
 ) {
     val app = LocalContext.current.app
     val store = app.settings
@@ -94,6 +95,30 @@ fun SettingsScreen(
                     "so anything that opens a voice-call audio session is recorded, including video meetings.",
                 checked = settings.recordVoipCalls,
             ) { v -> store.update { it.copy(recordVoipCalls = v) } }
+            if (settings.recordVoipCalls) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenVoipApps)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text("Choose apps", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Pick which apps' internet calls are recorded.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    val off = settings.voipDisabledApps.size
+                    Text(
+                        if (off == 0) "All apps" else "$off off",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
 
             SectionTitle("Sound")
             ChoiceRow(
