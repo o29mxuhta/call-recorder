@@ -39,7 +39,7 @@ private fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, content = content)
 }
 
-private enum class Screen { RECORDINGS, SETTINGS, DIAGNOSTICS }
+private enum class Screen { RECORDINGS, SETTINGS, DIAGNOSTICS, VOIP_APPS }
 
 @Composable
 private fun AppRoot() {
@@ -71,12 +71,18 @@ private fun AppRoot() {
                 onStatusChanged = refresh,
                 onBack = { screen = Screen.RECORDINGS },
                 onOpenDiagnostics = { screen = Screen.DIAGNOSTICS },
+                onOpenVoipApps = { screen = Screen.VOIP_APPS },
             )
         }
 
         Screen.DIAGNOSTICS -> {
             BackHandler { screen = Screen.SETTINGS }
             DiagnosticsScreen(onBack = { screen = Screen.SETTINGS })
+        }
+
+        Screen.VOIP_APPS -> {
+            BackHandler { screen = Screen.SETTINGS }
+            VoipAppsScreen(onBack = { screen = Screen.SETTINGS })
         }
     }
 }
