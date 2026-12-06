@@ -3,7 +3,7 @@
     <string name="app_name">Call Recorder</string>
     <string name="a11y_label">Call Recorder</string>
     <string name="a11y_summary">Allows recording audio while a call is active.</string>
-    <string name="a11y_description">Android only lets an accessibility service use the microphone during a call. Call Recorder uses this service for that single purpose: it receives no screen events, cannot read window content, and performs no actions on your behalf. Recordings stay on this device; the app has no internet permission.</string>
+    <string name="a11y_description">Android only lets an accessibility service use the microphone during a call. Call Recorder uses this service for that single purpose: it cannot read window content and performs no actions on your behalf. It only sees which app is in the foreground, so you can choose which apps\' internet calls are recorded. Recordings stay on this device; the app has no internet permission.</string>
     <string name="channel_recording">Recording in progress</string>
     <string name="channel_alerts">Recording problems</string>
 </resources>
