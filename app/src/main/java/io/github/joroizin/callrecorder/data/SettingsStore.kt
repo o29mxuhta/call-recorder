@@ -47,6 +47,10 @@ data class AppSettings(
     val hideSetupHints: Boolean = false,
     /** Absolute path of the folder recordings are saved to; null keeps them in private storage. */
     val recordingsDir: String? = null,
+    /** Internet calls from these apps are not recorded. Empty: every app's calls are recorded. */
+    val voipDisabledApps: Set<String> = emptySet(),
+    /** Apps that have been seen making an internet call, listed in Settings for selection. */
+    val voipSeenApps: Set<String> = emptySet(),
 )
 
 class SettingsStore(context: Context) {
@@ -68,6 +72,8 @@ class SettingsStore(context: Context) {
             separateChannels = prefs.getBoolean("separateChannels", d.separateChannels),
             hideSetupHints = prefs.getBoolean("hideSetupHints", d.hideSetupHints),
             recordingsDir = prefs.getString("recordingsDir", null),
+            voipDisabledApps = prefs.getStringSet("voipDisabledApps", null)?.toSet() ?: d.voipDisabledApps,
+            voipSeenApps = prefs.getStringSet("voipSeenApps", null)?.toSet() ?: d.voipSeenApps,
         )
     }
 
@@ -85,7 +91,25 @@ class SettingsStore(context: Context) {
             .putBoolean("separateChannels", v.separateChannels)
             .putBoolean("hideSetupHints", v.hideSetupHints)
             .putString("recordingsDir", v.recordingsDir)
+            .putStringSet("voipDisabledApps", v.voipDisabledApps)
+            .putStringSet("voipSeenApps", v.voipSeenApps)
             .apply()
         _flow.value = v
+    }
+
+    /** Remembers an app that made an internet call so Settings can offer it for selection. */
+    fun addVoipSeenApp(packageName: String) {
+        if (packageName.isBlank() || packageName in _flow.value.voipSeenApps) return
+        update { it.copy(voipSeenApps = it.voipSeenApps + packageName) }
+    }
+
+    /** Turns internet-call recording for one app on or off. */
+    fun setVoipAppEnabled(packageName: String, enabled: Boolean) {
+        update {
+            it.copy(
+                voipDisabledApps =
+                    if (enabled) it.voipDisabledApps - packageName else it.voipDisabledApps + packageName,
+            )
+        }
     }
 }
