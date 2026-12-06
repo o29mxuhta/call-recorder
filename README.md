@@ -170,10 +170,11 @@ Android APIs; none of theirs is included.
 
 - **No network access.** The manifest does not request `android.permission.INTERNET`, so the app
   cannot send anything anywhere.
-- **The accessibility service sees nothing.** It declares no event types and
+- **The accessibility service reads no screen content.** It only receives window-state events
+  (the package name of the foreground app, used for per-app internet-call selection) and
   `canRetrieveWindowContent="false"`
   ([accessibility_service.xml](app/src/main/res/xml/accessibility_service.xml)), so Android gives
-  it no screen events and no window content. It exists only to qualify for the audio-policy
+  it no window content. It exists only to qualify for the audio-policy
   exemption above.
 - **Recordings are app-private.** They live in internal storage, are excluded from backups, and
   release builds are not debuggable, so they cannot be pulled over adb.
