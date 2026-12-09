@@ -19,6 +19,7 @@ val hasReleaseSigning = releaseStoreFile?.exists() == true
 android {
     namespace = "io.github.joroizin.callrecorder"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "io.github.joroizin.callrecorder"
