@@ -33,6 +33,8 @@ jobs:
           } >> local.properties
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest
+      - name: Android lint
+        run: ./gradlew :app:lintDebug
       - name: Build release APK
         run: ./gradlew :app:assembleRelease
       - name: Rename APK
@@ -47,5 +49,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete v1.3-recfolder.11 --yes --cleanup-tag || true
-          gh release create v1.3-recfolder.11 call-recorder-rec-folder.apk --prerelease --target "$GITHUB_SHA" --title "1.3 + recordings folder via folder-picker grant (test build)" --notes "Test build, fork only. Recordings folder now works through the system folder picker's kept grant instead of all-files access; recordings stay reachable when switching folders."
+          gh release delete v1.3-recfolder.12 --yes --cleanup-tag || true
+          gh release create v1.3-recfolder.12 call-recorder-rec-folder.apk --prerelease --target "$GITHUB_SHA" --title "1.3 + recordings folder via folder-picker grant + dependency bumps (test build)" --notes "Test build, fork only. Recordings folder works through the system folder picker's kept grant instead of all-files access; recordings stay reachable when switching folders. Includes upstream dependabot PR #7 (AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, Gradle 9.9.3) with compileSdk 37.2, and the build now runs unit tests and Android lint before packaging."
