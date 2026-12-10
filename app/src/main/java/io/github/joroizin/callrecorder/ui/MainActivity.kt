@@ -51,7 +51,7 @@ private fun AppRoot() {
     // Permissions and the accessibility toggle are changed outside the app, so re-read on return.
     LifecycleResumeEffect(Unit) {
         refresh()
-        context.app.purgeExpired()
+        context.app.requestRetentionPurge()
         onPauseOrDispose { }
     }
     val connected by RecorderAccessibilityService.connected.collectAsStateWithLifecycle()
