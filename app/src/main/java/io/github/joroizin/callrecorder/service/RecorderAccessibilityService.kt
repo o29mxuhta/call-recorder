@@ -184,7 +184,7 @@ class RecorderAccessibilityService : AccessibilityService() {
         // place to enforce retention even when no call comes in and the app is never opened.
         purgeTask?.cancel(false)
         purgeTask = scheduler.scheduleWithFixedDelay(
-            { purgeExpired() }, PURGE_INTERVAL_HOURS, PURGE_INTERVAL_HOURS, TimeUnit.HOURS
+            { app.requestRetentionPurge() }, PURGE_INTERVAL_HOURS, PURGE_INTERVAL_HOURS, TimeUnit.HOURS
         )
         refreshCallbacks()
         evaluate()
@@ -359,13 +359,10 @@ class RecorderAccessibilityService : AccessibilityService() {
         enterForeground(kind, now)
         acquireWakeLock()
 
-        val (id, output) = app.store.begin(now, kind)
-        val recorder = CallRecorder(this, output, settings.boost, settings.bitrateKbps * 1000)
+        val (id, file) = app.store.begin(now, kind)
+        val recorder = CallRecorder(this, file, settings.boost, settings.bitrateKbps * 1000)
         val micStarted = recorder.start()
-        if (!micStarted) {
-            output.close()
-            app.store.delete(id)
-        }
+        if (!micStarted) app.store.discardCapture(id)
         val useDirect = shizuku == ShizukuAccess.State.READY
         if (!micStarted && !useDirect) {
             leaveForeground()
@@ -451,9 +448,9 @@ class RecorderAccessibilityService : AccessibilityService() {
                             // The call ended in the meantime; the capture process is shut down with the link.
                             session !== s -> runCatching { pipe.close() }
                             else -> {
-                                val (id, output) = app.store.begin(System.currentTimeMillis(), s.kind, Source.DIRECT)
+                                val (id, file) = app.store.begin(System.currentTimeMillis(), s.kind, Source.DIRECT)
                                 val recorder = DirectRecorder(
-                                    output = output,
+                                    file = file,
                                     bitratePerChannel = settings.bitrateKbps * 1000,
                                     separateChannels = settings.separateChannels,
                                     maxGainDb = if (settings.boost == Boost.OFF) 0f else DIRECT_MAX_GAIN_DB,
@@ -538,7 +535,7 @@ class RecorderAccessibilityService : AccessibilityService() {
                     app.store.finish(s.id, mic.durationMs, mic.silencedPercent)
                     kept += s.id
                 } else {
-                    app.store.delete(s.id)
+                    app.store.discardCapture(s.id)
                 }
             }
             if (take != null) {
@@ -546,7 +543,7 @@ class RecorderAccessibilityService : AccessibilityService() {
                     app.store.finish(take.id, directStats.durationMs, 0)
                     kept += take.id
                 } else {
-                    app.store.delete(take.id)
+                    app.store.discardCapture(take.id)
                 }
             }
 
@@ -567,7 +564,7 @@ class RecorderAccessibilityService : AccessibilityService() {
                     )
                 }
             }
-            purgeExpired()
+            app.requestRetentionPurge()
             main.post {
                 finalizing--
                 if (s.kind == CallKind.PHONE) {
@@ -583,14 +580,6 @@ class RecorderAccessibilityService : AccessibilityService() {
                 }
                 releaseLinkIfIdle()
             }
-        }
-    }
-
-    private fun purgeExpired() {
-        try {
-            app.purgeExpired()
-        } catch (e: Exception) {
-            DiagLog.log("retention purge failed: $e")
         }
     }
 
