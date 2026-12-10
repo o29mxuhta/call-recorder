@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,18 +48,19 @@ import io.github.joroizin.callrecorder.R
 import io.github.joroizin.callrecorder.app
 import io.github.joroizin.callrecorder.data.DiagLog
 import io.github.joroizin.callrecorder.service.RecorderAccessibilityService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class SetupStatus(
     val microphone: Boolean,
     val accessibility: Boolean,
     val callDetails: Boolean,
     val notifications: Boolean,
-    /** A recordings folder has been chosen. */
-    val folder: Boolean = true,
 ) {
     /** Enough to record calls at all. */
     val ready: Boolean get() = microphone && accessibility
-    val complete: Boolean get() = ready && callDetails && notifications && folder
+    val complete: Boolean get() = ready && callDetails && notifications
 }
 
 private val CALL_DETAIL_PERMISSIONS = arrayOf(
@@ -73,7 +76,6 @@ fun readSetupStatus(context: Context): SetupStatus {
         accessibility = isAccessibilityServiceEnabled(context),
         callDetails = CALL_DETAIL_PERMISSIONS.all(::granted),
         notifications = granted(Manifest.permission.POST_NOTIFICATIONS),
-        folder = context.app.settings.flow.value.recordingsTree != null,
     )
 }
 
@@ -114,23 +116,19 @@ fun treeLabel(tree: String?): String? {
  * recordings.
  */
 @Composable
-fun rememberFolderPicker(onChosen: () -> Unit): () -> Unit {
+fun rememberFolderPicker(): () -> Unit {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
-                .onFailure { DiagLog.log("could not keep the folder permission: $it") }
-            context.app.settings.update {
-                val old = it.recordingsTree
-                it.copy(
-                    recordingsTree = uri.toString(),
-                    recordingsPastTrees =
-                        if (old != null && old != uri.toString()) it.recordingsPastTrees + old
-                        else it.recordingsPastTrees,
-                )
+        if (uri != null) scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(uri, flags)
+                    context.app.settings.setRecordingsFolder(uri.toString())
+                }.onFailure { DiagLog.log("could not keep the recordings folder permission") }.isSuccess
             }
-            onChosen()
+            if (!saved) Toast.makeText(context, "Could not use this folder", Toast.LENGTH_SHORT).show()
         }
     }
     return { launcher.launch(null) }
@@ -149,7 +147,6 @@ fun SetupCard(
     onDismiss: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val pickFolder = rememberFolderPicker(onStatusChanged)
     var requestedAt by remember { mutableLongStateOf(0L) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         // If Android answered "denied" instantly it never showed a dialog (the user chose
@@ -227,21 +224,6 @@ fun SetupCard(
                         "and warns you if a call could not be recorded.",
                     action = "Allow",
                     onAction = { request(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) },
-                )
-            }
-            if (showCompleted || !status.folder) {
-                SetupRow(
-                    done = status.folder,
-                    required = false,
-                    title = "Recordings folder",
-                    description = "Optional. Choose where new recordings are saved, so you can open them " +
-                        "from a file manager or a computer. No storage permission is needed; the app gets " +
-                        "access to just that folder. Recordings already made stay reachable when you switch " +
-                        "folders" +
-                        (treeLabel(context.app.settings.flow.value.recordingsTree)?.let { " (now: $it)" } ?: "") +
-                        ".",
-                    action = "Choose folder",
-                    onAction = pickFolder,
                 )
             }
             if (onDismiss != null && status.ready && !status.complete) {
