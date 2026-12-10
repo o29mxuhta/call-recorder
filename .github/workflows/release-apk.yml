@@ -1,0 +1,58 @@
+name: Build signed test APK
+
+on:
+  push:
+    branches: [build/recordings-folder-14]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KS_B64" && test -n "$KS_PASS"
+          printf "%s" "$KS_B64" | base64 -d > release.jks
+          test -s release.jks
+          {
+            echo "signing.storeFile=release.jks"
+            echo "signing.storePassword=$KS_PASS"
+            echo "signing.keyAlias=callrecorder"
+            echo "signing.keyPassword=$KS_PASS"
+          } >> local.properties
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest
+      - name: Android lint
+        run: ./gradlew :app:lintDebug
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease
+      - name: Rename APK
+        run: |
+          ls app/build/outputs/apk/release/
+          cp app/build/outputs/apk/release/*.apk call-recorder-rec-folder.apk
+      - name: Verify APK signature and checksum
+        run: |
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$signer"
+          "$signer" verify --print-certs call-recorder-rec-folder.apk
+          sha256sum call-recorder-rec-folder.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: call-recorder-apk
+          path: call-recorder-rec-folder.apk
+          if-no-files-found: error
