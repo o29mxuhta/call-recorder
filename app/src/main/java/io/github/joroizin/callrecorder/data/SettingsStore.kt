@@ -102,6 +102,16 @@ class SettingsStore(context: Context) {
         _flow.value = v
     }
 
+    /** Keep grants for files already saved there when switching folders or returning to private. */
+    fun setRecordingsFolder(tree: String?) = update { current ->
+        val old = current.recordingsTree
+        current.copy(
+            recordingsTree = tree,
+            recordingsPastTrees = if (old != null && old != tree) current.recordingsPastTrees + old
+            else current.recordingsPastTrees,
+        )
+    }
+
     /** Remembers an app that made an internet call so Settings can offer it for selection. */
     fun addVoipSeenApp(packageName: String) {
         if (packageName.isBlank() || packageName in _flow.value.voipSeenApps) return
