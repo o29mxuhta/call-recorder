@@ -5,6 +5,7 @@ import android.os.Process
 import android.os.SystemClock
 import io.github.joroizin.callrecorder.data.DiagLog
 import io.github.joroizin.callrecorder.shell.CaptureStream
+import java.io.File
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -16,7 +17,7 @@ import kotlin.math.max
  * itself all stay in the app.
  */
 class DirectRecorder(
-    private val output: RecordingOutput,
+    private val file: File,
     /** Bits per second for one channel; a stereo file gets twice this. */
     private val bitratePerChannel: Int,
     private val separateChannels: Boolean,
@@ -107,7 +108,7 @@ class DirectRecorder(
             format = f
             val m = DirectMixer(f, separateChannels, maxGainDb)
             mixer = m
-            writer = output.writer(f.sampleRate, bitratePerChannel * m.outputChannels, m.outputChannels)
+            writer = M4aWriter(file, f.sampleRate, bitratePerChannel * m.outputChannels, m.outputChannels)
 
             val frameBytes = f.channels * 2
             val blockFrames = f.sampleRate / 50 // 20 ms
@@ -147,8 +148,6 @@ class DirectRecorder(
                 if (error == null) error = "finalize: $e"
                 DiagLog.log("high quality: finalize failed: $e")
             }
-            // No writer means the destination was never handed over; close it ourselves.
-            if (writer == null) output.close()
             runCatching { stream.close() }
         }
     }
