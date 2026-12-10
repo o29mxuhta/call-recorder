@@ -8,6 +8,7 @@ import android.media.MediaRecorder
 import android.os.Process
 import io.github.joroizin.callrecorder.data.Boost
 import io.github.joroizin.callrecorder.data.DiagLog
+import java.io.File
 import kotlin.math.log10
 import kotlin.math.max
 
@@ -20,7 +21,7 @@ import kotlin.math.max
  */
 class CallRecorder(
     private val context: Context,
-    private val output: RecordingOutput,
+    private val file: File,
     private val boost: Boost,
     private val bitrate: Int,
 ) {
@@ -107,7 +108,7 @@ class CallRecorder(
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         var writer: M4aWriter? = null
         try {
-            writer = output.writer(sampleRate, bitrate)
+            writer = M4aWriter(file, sampleRate, bitrate)
             val gain = if (boost == Boost.OFF) null else GainProcessor(sampleRate, boost.maxGainDb)
             val buffer = ShortArray(sampleRate / 50) // 20 ms
             var sincePoll = sampleRate // poll on the first chunk
