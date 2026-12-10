@@ -4,7 +4,6 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.media.MediaMuxer
-import android.os.ParcelFileDescriptor
 import java.io.File
 import java.nio.ByteOrder
 import kotlin.math.min
@@ -13,31 +12,10 @@ import kotlin.math.min
  * Encodes 16-bit PCM to AAC-LC and writes it into an .m4a container. With two [channels] the
  * samples are interleaved (left, right, left, ...).
  */
-class M4aWriter private constructor(
-    private val muxer: MediaMuxer,
-    /** An open document to close with the muxer, when the destination is not a plain file. */
-    private val toClose: ParcelFileDescriptor?,
-    private val sampleRate: Int,
-    bitrate: Int,
-    private val channels: Int,
-) {
-    constructor(file: File, sampleRate: Int, bitrate: Int, channels: Int = 1) : this(
-        MediaMuxer(file.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4),
-        null,
-        sampleRate,
-        bitrate,
-        channels,
-    )
-
-    constructor(document: ParcelFileDescriptor, sampleRate: Int, bitrate: Int, channels: Int = 1) : this(
-        MediaMuxer(document.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4),
-        document,
-        sampleRate,
-        bitrate,
-        channels,
-    )
+class M4aWriter(file: File, private val sampleRate: Int, bitrate: Int, private val channels: Int = 1) {
 
     private val codec: MediaCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
+    private val muxer = MediaMuxer(file.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
     private val info = MediaCodec.BufferInfo()
     private var track = -1
     private var muxerStarted = false
@@ -98,7 +76,6 @@ class M4aWriter private constructor(
                 if (muxerStarted) muxer.stop()
             } finally {
                 muxer.release()
-                toClose?.close()
             }
         }
     }
