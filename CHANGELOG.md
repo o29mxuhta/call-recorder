@@ -11,8 +11,7 @@ All notable changes to this project are documented here. The format follows
   other apps and a computer can reach them. It is also offered in the setup checklist. No storage
   permission is needed: the system folder picker grants the app access to just that folder, and
   the grant is kept across restarts. Until a folder is chosen, recordings stay in the app's
-  private storage. Switching to another folder keeps the recordings made in the old one
-  reachable. Still no internet permission.
+  private storage. Switching folders or going back to private storage only affects new recordings. Still no internet permission.
 
 ## 1.3 - 2026-12-08
 
