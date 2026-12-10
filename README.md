@@ -3,9 +3,9 @@
 [![CI](https://github.com/joroizin/call-recorder/actions/workflows/ci.yml/badge.svg)](https://github.com/joroizin/call-recorder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An Android app that records phone calls automatically, without root. Recordings stay on the
-phone (in the app's private storage or a folder you choose) and the app has **no internet
-permission**, so nothing can leave the phone unless you share it yourself.
+An Android app that records phone calls automatically, without root. Recordings are saved to
+private storage by default, or to a folder you choose in Settings. The app has **no internet
+permission**, but a chosen folder may be on removable storage or synced by a cloud provider.
 
 - No root needed; targets Android 12 and later
 - Starts when a call connects and stops when it ends
@@ -179,8 +179,11 @@ Android APIs; none of theirs is included.
 - **Recordings are app-private unless you choose a folder.** They live in internal storage, are
   excluded from backups, and release builds are not debuggable, so they cannot be pulled over
   adb. In Settings you can instead pick a folder for new recordings: the system folder picker
-  grants the app access to that folder alone, no storage permission is needed, and your other
-  apps can read the recordings saved there.
+  grants access to that folder alone, with no broad storage permission. The picker may also
+  show cloud providers and removable storage. You can switch back to private storage at any
+  time; that only changes where new recordings go. The app captures privately and moves the
+  finished file to the chosen folder. If the folder cannot be written to, it keeps the private
+  recording.
 - **The diagnostic log has no numbers or names.** It records audio modes, call states and
   recorder results, and for an internet call the app that made it.
 - **High quality recording is off unless you turn it on, and its privileged part is tiny.** The
