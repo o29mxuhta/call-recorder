@@ -169,7 +169,7 @@ fun SettingsScreen(
             }
 
             SectionTitle("Storage")
-            val pickFolder = rememberFolderPicker(onStatusChanged)
+            val pickFolder = rememberFolderPicker()
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -187,12 +187,18 @@ fun SettingsScreen(
                 }
                 Text("Change", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
             }
+            if (settings.recordingsTree != null) {
+                TextButton(
+                    onClick = { store.setRecordingsFolder(null) },
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                ) { Text("Use private storage for new recordings") }
+            }
             RetentionRow(
                 current = settings.retention,
                 startTimes = recordings.map { it.startedAt },
             ) { choice ->
                 store.update { it.copy(retention = choice) }
-                app.purgeExpired()
+                app.requestRetentionPurge()
             }
 
             SectionTitle("Setup")
@@ -205,11 +211,11 @@ fun SettingsScreen(
 
             SectionTitle("Privacy")
             Text(
-                "Recordings are stored in this app's private storage, or in the folder you choose " +
-                    "above, and never leave the phone unless you share or save a copy. The app has no " +
-                    "internet permission and is excluded from cloud backup. Uninstalling the app deletes " +
-                    "the recordings in its private storage; recordings in a folder you chose stay on " +
-                    "the phone.",
+                "Recordings are private by default. A folder you choose may be on removable " +
+                    "storage or managed by a cloud provider that can sync its contents. The app has " +
+                    "no internet permission and its private storage is excluded from cloud backup. " +
+                    "Uninstalling deletes recordings in private storage, not recordings in a folder " +
+                    "you chose.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
