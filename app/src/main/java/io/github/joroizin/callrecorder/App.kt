@@ -7,12 +7,15 @@ import io.github.joroizin.callrecorder.data.RecordingStore
 import io.github.joroizin.callrecorder.data.SettingsStore
 import io.github.joroizin.callrecorder.service.Notifications
 import io.github.joroizin.callrecorder.service.ShizukuAccess
+import java.util.concurrent.Executors
 
 class App : Application() {
     lateinit var settings: SettingsStore
         private set
     lateinit var store: RecordingStore
         private set
+
+    private val storageWorker = Executors.newSingleThreadExecutor()
 
     override fun onCreate() {
         super.onCreate()
@@ -22,13 +25,18 @@ class App : Application() {
             this,
             { settings.flow.value.recordingsTree },
             { settings.flow.value.recordingsPastTrees },
+            storageWorker,
         )
-        // The process has just started, so nothing can be recording: any row still marked
-        // in-progress belongs to a recording that was cut off (crash / reboot) and is unplayable.
-        store.removeUnfinished()
-        purgeExpired()
+        storageWorker.execute {
+            runCatching { store.removeUnfinished() }.onFailure { DiagLog.log("unfinished recording cleanup failed: $it") }
+            purgeExpired()
+        }
         Notifications.createChannels(this)
         ShizukuAccess.init()
+    }
+
+    fun requestRetentionPurge() {
+        storageWorker.execute { purgeExpired() }
     }
 
     /**
@@ -36,10 +44,11 @@ class App : Application() {
      * is simply called whenever that might have changed: on start, after every recording, a few
      * times a day while the service runs, and when the user opens the app or changes the setting.
      */
-    fun purgeExpired() {
+    private fun purgeExpired() {
         val cutoff = settings.flow.value.retention.cutoff(System.currentTimeMillis()) ?: return
-        val deleted = store.deleteOlderThan(cutoff)
-        if (deleted > 0) DiagLog.log("retention: deleted $deleted expired recording(s)")
+        runCatching { store.deleteOlderThan(cutoff) }
+            .onSuccess { if (it > 0) DiagLog.log("retention: deleted $it expired recording(s)") }
+            .onFailure { DiagLog.log("retention purge failed: $it") }
     }
 }
 
