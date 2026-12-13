@@ -4,8 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 An Android app that records phone calls automatically, without root. Recordings are saved to
-private storage by default, or to a folder you choose in Settings. The app has **no internet
-permission**, but a chosen folder may be on removable storage or synced by a cloud provider.
+private storage by default, or to a folder you choose in Settings. This fork uses the network only for manual app updates. A chosen folder may be on removable storage or synced by a cloud provider.
 
 - No root needed; targets Android 12 and later
 - Starts when a call connects and stops when it ends
@@ -17,7 +16,7 @@ permission**, but a chosen folder may be on removable storage or synced by a clo
   call audio itself, so both sides are equally clear, also on a headset
 - Shows during every call whether it is being recorded in high or standard quality
 - Old recordings are deleted automatically after 90 days (configurable, from 1 day to forever)
-- No ads, no analytics, no network access. The only third-party code is the small open-source
+- No ads, no analytics, no background update checks. The only third-party code is the small open-source
   Shizuku client library, used for high quality recording and idle unless you turn that on
 
 > [!IMPORTANT]
@@ -168,8 +167,11 @@ Android APIs; none of theirs is included.
 
 ## Privacy
 
-- **No network access.** The manifest does not request `android.permission.INTERNET`, so the app
-  cannot send anything anywhere.
+- **Manual updates in this fork.** The app requests `android.permission.INTERNET` to check the
+  fork's GitHub Releases and download a verified APK. Only the Settings buttons initiate this.
+  The HTTPS requests do not include recordings, phone numbers, contact names, logs, installed app
+  lists, or device identifiers. GitHub receives ordinary network metadata (for example, your IP).
+  There are no background checks or uploads.
 - **The accessibility service reads no screen content.** It only receives window-state events
   (the package name of the foreground app, used for per-app internet-call selection) and
   `canRetrieveWindowContent="false"`
@@ -190,7 +192,7 @@ Android APIs; none of theirs is included.
   process
   that runs as the shell user only exists during a call. It reads call audio and writes it into
   a pipe to the app; it opens no files and no network connections. The app talks to Shizuku
-  over Android's local binder IPC, so it still needs no internet permission.
+  over Android's local binder IPC; Shizuku capture does not use the network.
 
 ### Permissions
 
@@ -201,14 +203,19 @@ Android APIs; none of theirs is included.
 | Phone state, call log, contacts | Number, name and direction on each recording | No |
 | Notifications | "Recording" notification with a stop button, and failure alerts | No |
 | Shizuku | High quality recording from the call audio | No |
+| Internet | Manual fork release check and APK download | Declared by this fork; never used for recording |
+| Install unknown apps | Let Android ask you to confirm installing a verified update | No; only if you choose in-app installation |
 
 ## Download
 
-Get the latest APK from the
-[Releases page](https://github.com/joroizin/call-recorder/releases/latest). There is nothing to
-compile. See [Install](#install) for how to get it onto the phone.
+Get a fork APK from the [fork releases page](https://github.com/o29mxuhta/call-recorder/releases).
+Install the first updater-enabled build over your existing fixed-signed fork build, without
+uninstalling. Subsequent marked fork builds can be checked in **Settings → App updates**. Compatible
+updates keep the app ID and fork signing key, and use a higher Android version code. Android asks
+for confirmation before installation and may require you to allow installs from this app. If the
+installation is blocked, leave the existing app installed and use the existing manual release path.
 
-Every release is signed with the same key. To check that an APK really comes from this project,
+Current recording-folder fork builds use a fixed key; early fork builds and upstream builds can use a different key. To check that an APK really comes from this project,
 compare its signing certificate with the fingerprint below:
 
 ```sh
@@ -216,7 +223,7 @@ apksigner verify --print-certs CallRecorder-1.3.apk
 ```
 
 ```
-SHA-256: c96ea60ff95c840895e416598b37290a28d0f8553f554916fb1bd95371e115bd
+SHA-256: 53ee8243abbaa9618581e7b8ceb39bb51cfe7c3f99f43b217af257f05e29004a
 ```
 
 ## Install

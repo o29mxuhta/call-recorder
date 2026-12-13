@@ -1,0 +1,22 @@
+<resources>
+    <string name="updater_title">App updates</string>
+    <string name="updater_current">Installed version: %1$s</string>
+    <string name="updater_privacy">GitHub is contacted only when you check or download. No recordings or call details are sent.</string>
+    <string name="updater_check">Check for updates</string>
+    <string name="updater_checking">Checking for updates…</string>
+    <string name="updater_current_latest">No newer fork update is available.</string>
+    <string name="updater_available">Version %1$s is available (%2$s).</string>
+    <string name="updater_download">Download and install</string>
+    <string name="updater_downloading">Downloading and verifying…</string>
+    <string name="updater_check_failed">Could not check for updates. Try again later.</string>
+    <string name="updater_download_failed">Could not download the update. Try again later.</string>
+    <string name="updater_bad_metadata">The release information could not be verified. Nothing was installed.</string>
+    <string name="updater_bad_apk">The APK could not be verified for this installation. Nothing was installed.</string>
+    <string name="updater_not_installed">Android did not install the update. Your current installation was not replaced.</string>
+    <string name="updater_installed">Update installed.</string>
+    <string name="updater_source_enabled">This source is allowed. Tap Download and install to continue.</string>
+    <string name="updater_source_denied">Android does not allow Call Recorder to request installs. You can leave it disabled.</string>
+    <string name="updater_recording">Wait for the current recording to finish before installing.</string>
+    <string name="updater_manual">Open fork releases in browser</string>
+    <string name="updater_no_browser">No browser is available.</string>
+</resources>

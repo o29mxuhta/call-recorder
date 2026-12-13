@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">מקליט שיחות</string>
+    <string name="a11y_label">מקליט שיחות</string>
+    <string name="a11y_summary">מאפשר להקליט שמע בזמן שיחה.</string>
+    <string name="a11y_description">Android מאפשר רק לשירות נגישות להשתמש במיקרופון בזמן שיחה. מקליט השיחות משתמש בשירות למטרה זו: הוא לא קורא את תוכן המסך ולא מבצע פעולות בשמך. הוא מזהה רק איזו אפליקציה פתוחה כדי לאפשר בחירה באילו אפליקציות להקליט שיחות אינטרנט. המקליט לא שולח הקלטות או פרטי שיחות. בדיקות עדכון ידניות פונות ל־GitHub.</string>
+    <string name="channel_recording">מקליט שיחה</string>
+    <string name="channel_alerts">בעיות בהקלטה</string>
+</resources>

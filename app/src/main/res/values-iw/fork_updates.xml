@@ -1,0 +1,22 @@
+<resources>
+    <string name="updater_title">עדכוני אפליקציה</string>
+    <string name="updater_current">גרסה מותקנת: %1$s</string>
+    <string name="updater_privacy">המקליט פונה ל־GitHub רק בזמן בדיקה או הורדה. המקליט לא שולח הקלטות או פרטי שיחות.</string>
+    <string name="updater_check">בדיקת עדכונים</string>
+    <string name="updater_checking">בודק אם יש עדכון…</string>
+    <string name="updater_current_latest">אין עדכון חדש לפורק.</string>
+    <string name="updater_available">גרסה %1$s זמינה (%2$s).</string>
+    <string name="updater_download">הורדה והתקנה</string>
+    <string name="updater_downloading">מוריד ומאמת את העדכון…</string>
+    <string name="updater_check_failed">לא ניתן לבדוק עדכונים. אפשר לנסות שוב מאוחר יותר.</string>
+    <string name="updater_download_failed">לא ניתן להוריד את העדכון. אפשר לנסות שוב מאוחר יותר.</string>
+    <string name="updater_bad_metadata">לא ניתן לאמת את פרטי הגרסה. לא הותקן דבר.</string>
+    <string name="updater_bad_apk">לא ניתן לאמת את קובץ העדכון להתקנה הזו. לא הותקן דבר.</string>
+    <string name="updater_not_installed">Android לא התקין את העדכון. ההתקנה הקיימת לא הוחלפה.</string>
+    <string name="updater_installed">העדכון הותקן.</string>
+    <string name="updater_source_enabled">המקור מאושר. כדי להמשיך, יש ללחוץ על ״הורדה והתקנה״.</string>
+    <string name="updater_source_denied">Android לא מאפשר למקליט לבקש התקנות. אפשר להשאיר את ההרשאה כבויה.</string>
+    <string name="updater_recording">יש להמתין לסיום ההקלטה לפני ההתקנה.</string>
+    <string name="updater_manual">פתיחת גרסאות הפורק בדפדפן</string>
+    <string name="updater_no_browser">אין דפדפן זמין.</string>
+</resources>

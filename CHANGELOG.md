@@ -7,11 +7,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Fork only, Settings → App updates**: manually check GitHub and download a newer fork APK.
+  The fork now declares Internet and install-request permissions. No background checks and no
+  recordings or call details are sent. The app verifies the APK before Android asks to install it.
+
 - **Settings → Storage → Recordings folder**: save new recordings in a folder you choose, so
   other apps and a computer can reach them. It is also offered in the setup checklist. No storage
   permission is needed: the system folder picker grants the app access to just that folder, and
   the grant is kept across restarts. Until a folder is chosen, recordings stay in the app's
-  private storage. Switching folders or going back to private storage only affects new recordings. Still no internet permission.
+  private storage. Switching folders or going back to private storage only affects new recordings.
 
 ## 1.3 - 2026-12-08
 

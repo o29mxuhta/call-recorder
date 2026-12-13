@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -209,11 +210,15 @@ fun SettingsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
 
+            SectionTitle(stringResource(R.string.updater_title))
+            ForkUpdateSettings()
+
             SectionTitle("Privacy")
             Text(
                 "Recordings are private by default. A folder you choose may be on removable " +
-                    "storage or managed by a cloud provider that can sync its contents. The app has " +
-                    "no internet permission and its private storage is excluded from cloud backup. " +
+                    "storage or managed by a cloud provider that can sync its contents. The app contacts GitHub only when you " +
+                    "check for or download an update. It does not send recordings or call details. Private storage " +
+                    "is excluded from cloud backup. " +
                     "Uninstalling deletes recordings in private storage, not recordings in a folder " +
                     "you chose.",
                 style = MaterialTheme.typography.bodyMedium,
