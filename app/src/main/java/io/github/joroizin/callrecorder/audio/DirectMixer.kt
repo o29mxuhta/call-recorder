@@ -20,6 +20,8 @@ data class DirectStats(
      * dropped out in the middle of the call.
      */
     val longestStallMs: Long = 0,
+    /** How long your side carried real audio; the same as [farEndActiveMs] for a mixed capture. */
+    val nearEndActiveMs: Long = farEndActiveMs,
 )
 
 /**
@@ -99,6 +101,7 @@ class DirectMixer(
             nearLevelDb = levelDb(0),
             farLevelDb = levelDb(far),
             completed = completed,
+            nearEndActiveMs = activeFrames[0] * 1000L / format.sampleRate,
         )
     }
 
@@ -132,8 +135,15 @@ enum class Keep(val mic: Boolean, val direct: Boolean, val label: String) {
  * @param micMs length of the microphone recording, or null if there is none worth keeping
  * @param direct what the direct capture contained, or null if there is none worth keeping
  * @param directStartDelayMs how long after the microphone the direct capture was up and running
+ * @param nearFromMicrophone your side of the direct take comes from a microphone the capture
+ * process opened next to the calling app's (internet calls), not from the phone's call audio
  */
-fun chooseRecording(micMs: Long?, direct: DirectStats?, directStartDelayMs: Long = 0): Keep = when {
+fun chooseRecording(
+    micMs: Long?,
+    direct: DirectStats?,
+    directStartDelayMs: Long = 0,
+    nearFromMicrophone: Boolean = false,
+): Keep = when {
     direct == null -> if (micMs != null) Keep.MIC else Keep.NONE
     // The other party is missing: the capture path was not live (this happens with some
     // call types). The microphone at least picked them up from the earpiece.
@@ -143,8 +153,17 @@ fun chooseRecording(micMs: Long?, direct: DirectStats?, directStartDelayMs: Long
     // recording. The two lengths are deliberately not compared: the direct stream only starts
     // flowing when the call connects, so it is naturally shorter by the time spent ringing.
     !direct.completed || directStartDelayMs > MAX_MISSING_MS || direct.longestStallMs > MAX_MISSING_MS -> Keep.BOTH
+    // You are not in it. Where your side is a microphone that Android can silence in favour of
+    // another recorder, that means it was not heard, and the microphone recording is the only
+    // one with your voice. (You may also just not have said a word: then nothing is lost by
+    // keeping both.) The phone's call audio is not judged this way: it is silent whenever you
+    // are, for every call that is not answered.
+    nearFromMicrophone && direct.nearEndActiveMs < MIN_NEAR_END_MS -> Keep.BOTH
     else -> Keep.DIRECT
 }
 
 private const val MIN_FAR_END_MS = 1_000L
+
+/** A short "hello" is enough to show that your side was live. */
+private const val MIN_NEAR_END_MS = 300L
 private const val MAX_MISSING_MS = 3_000L

@@ -7,6 +7,7 @@ import android.content.ContextWrapper
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Binder
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.util.Log
@@ -58,7 +59,24 @@ class ShellCaptureService(context: Context?) : IShellCapture.Stub() {
     @Volatile
     private var error: String? = null
 
-    override fun start(mode: Int): ParcelFileDescriptor? = synchronized(lock) {
+    /**
+     * The app calls this from its own process, and for the length of that call Android treats
+     * this thread as acting for the app: permission checks made "for the caller" are answered
+     * for the app, which holds none of the shell's permissions. The audio policy behind
+     * [PlaybackCapture] makes such a check before it hands out its recorder, and gave none.
+     * So the capture is opened under this process's own identity. The service is only ever
+     * handed to this app.
+     */
+    override fun start(mode: Int): ParcelFileDescriptor? {
+        val caller = Binder.clearCallingIdentity()
+        try {
+            return synchronized(lock) { open(mode) }
+        } finally {
+            Binder.restoreCallingIdentity(caller)
+        }
+    }
+
+    private fun open(mode: Int): ParcelFileDescriptor? {
         stopLocked()
         error = null
         val context = shellContext ?: return fail("no context in the capture process")
@@ -76,7 +94,7 @@ class ShellCaptureService(context: Context?) : IShellCapture.Stub() {
         running = true
         thread = Thread({ pump(opened, out) }, "ShellCapture").apply { start() }
         Log.i(TAG, "capturing mode $mode, ${opened.format.describe}, as uid ${Process.myUid()}")
-        pipe[0]
+        return pipe[0]
     }
 
     override fun stop() = synchronized(lock) { stopLocked() }
@@ -154,6 +172,9 @@ class ShellCaptureService(context: Context?) : IShellCapture.Stub() {
      * An internet call: your side from the microphone, the other side from what the calling app
      * plays. The voice-communication microphone source is tried first because it is the one the
      * calling app itself uses, with the echo of the other person already removed.
+     *
+     * The calling app has the microphone open at the same time, see [record] for how the two
+     * are kept from getting in each other's way.
      */
     private fun openInternet(context: Context): Capture? {
         val rate = PLAYBACK_SAMPLE_RATE
@@ -166,7 +187,7 @@ class ShellCaptureService(context: Context?) : IShellCapture.Stub() {
         var lastFailure: Exception? = null
         for (source in MIC_SOURCES) {
             try {
-                val mic = record(context, source, rate)
+                val mic = record(context, source, rate, microphone = true)
                 return Capture(CaptureStream.Format(rate, 2, CaptureStream.LAYOUT_SPLIT), listOf(mic, playback.record), playback)
             } catch (e: Exception) {
                 lastFailure = e
@@ -184,13 +205,23 @@ class ShellCaptureService(context: Context?) : IShellCapture.Stub() {
         capture.playback?.close()
     }
 
+    /**
+     * @param microphone the source is a microphone, which the calling app is recording as well.
+     * When several recorders want the microphone, Android lets only one "privacy sensitive"
+     * recorder hear it and feeds the others silence, and a recorder of the voice-communication
+     * source counts as privacy sensitive unless it says otherwise. Left at that, this recorder
+     * and the calling app's compete: either the other person stops hearing you, or your side of
+     * the recording is silent. Declared not privacy sensitive, it records next to the calling
+     * app, which the shell user is allowed to do. The call audio sources do not take the setting.
+     */
     @SuppressLint("MissingPermission") // held by the shell user, not by the app
-    private fun record(context: Context, source: Int, rate: Int): AudioRecord {
+    private fun record(context: Context, source: Int, rate: Int, microphone: Boolean = false): AudioRecord {
         val minBytes = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         check(minBytes > 0) { "rate not supported" }
         val record = AudioRecord.Builder()
             .setContext(context)
             .setAudioSource(source)
+            .apply { if (microphone) setPrivacySensitive(false) }
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)

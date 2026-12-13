@@ -41,6 +41,14 @@ class CallRecorder(
     @Volatile
     private var running = false
 
+    /**
+     * Level of the last second or so of the raw microphone signal in dBFS, NaN before the first
+     * measurement. May be read at any time; it is there for the diagnostic log.
+     */
+    @Volatile
+    var recentLevelDb = Float.NaN
+        private set
+
     // Written by the recording thread, read only after it has been joined.
     private var frames = 0L
     private var sumSquares = 0.0
@@ -113,6 +121,8 @@ class CallRecorder(
             val buffer = ShortArray(sampleRate / 50) // 20 ms
             var sincePoll = sampleRate // poll on the first chunk
             var lastSilenced: Boolean? = null
+            var recentSquares = 0.0
+            var recentFrames = 0
             while (running) {
                 val n = r.read(buffer, 0, buffer.size)
                 if (n < 0) {
@@ -120,14 +130,22 @@ class CallRecorder(
                     break
                 }
                 if (n == 0) continue
+                var squares = 0.0
                 for (i in 0 until n) {
                     val v = buffer[i].toDouble()
-                    sumSquares += v * v
+                    squares += v * v
                 }
+                sumSquares += squares
+                recentSquares += squares
+                recentFrames += n
                 frames += n
                 sincePoll += n
                 if (sincePoll >= sampleRate) {
                     sincePoll = 0
+                    recentLevelDb =
+                        (10.0 * log10(recentSquares / recentFrames / (32768.0 * 32768.0) + 1e-12)).toFloat()
+                    recentSquares = 0.0
+                    recentFrames = 0
                     val silenced = r.activeRecordingConfiguration?.isClientSilenced == true
                     polls++
                     if (silenced) silencedPolls++

@@ -106,8 +106,13 @@ class DirectMixerTest {
 
     // ---- which recording to keep -----------------------------------------------------------
 
-    private fun direct(ms: Long, farMs: Long = ms / 2, completed: Boolean = true, stallMs: Long = 0) =
-        DirectStats(ms, farMs, -25f, -25f, completed, stallMs)
+    private fun direct(
+        ms: Long,
+        farMs: Long = ms / 2,
+        completed: Boolean = true,
+        stallMs: Long = 0,
+        nearMs: Long = ms / 2,
+    ) = DirectStats(ms, farMs, -25f, -25f, completed, stallMs, nearMs)
 
     @Test
     fun `a good direct capture replaces the microphone recording`() {
@@ -132,6 +137,35 @@ class DirectMixerTest {
         assertEquals(Keep.BOTH, chooseRecording(micMs = 60_000, direct = direct(50_000), directStartDelayMs = 9_000))
         assertEquals(Keep.BOTH, chooseRecording(micMs = 60_000, direct = direct(50_000, stallMs = 8_000)))
         assertEquals(Keep.BOTH, chooseRecording(micMs = 60_000, direct = direct(59_900, completed = false)))
+    }
+
+    @Test
+    fun `an internet-call capture without your voice does not replace the microphone recording`() {
+        val withoutYou = direct(60_000, nearMs = 0)
+        assertEquals(Keep.BOTH, chooseRecording(micMs = 60_000, direct = withoutYou, nearFromMicrophone = true))
+        assertEquals(Keep.DIRECT, chooseRecording(micMs = null, direct = withoutYou, nearFromMicrophone = true))
+        // A few words are enough to show the microphone was live.
+        val fewWords = direct(60_000, nearMs = 800)
+        assertEquals(Keep.DIRECT, chooseRecording(micMs = 60_000, direct = fewWords, nearFromMicrophone = true))
+        // The phone's call audio is silent on your side whenever you say nothing.
+        assertEquals(Keep.DIRECT, chooseRecording(micMs = 60_000, direct = withoutYou))
+    }
+
+    @Test
+    fun `each side is measured on its own`() {
+        val mixer = DirectMixer(split, separateChannels = true, maxGainDb = 0f)
+        run(mixer, stereo(2.0, nearAmplitude = 0, farAmplitude = 8_000), 2)
+        run(mixer, stereo(1.0, nearAmplitude = 8_000, farAmplitude = 8_000), 2)
+        val stats = mixer.stats(completed = true)
+        assertEquals(1_000L, stats.nearEndActiveMs)
+        assertEquals(3_000L, stats.farEndActiveMs)
+
+        // A mixed capture has one channel, which is both sides.
+        val single = DirectMixer(mixed, separateChannels = false, maxGainDb = 0f)
+        run(single, stereo(1.0, nearAmplitude = 8_000, farAmplitude = 8_000), 1)
+        val whole = single.stats(completed = true)
+        assertEquals(2_000L, whole.farEndActiveMs)
+        assertEquals(2_000L, whole.nearEndActiveMs)
     }
 
     @Test

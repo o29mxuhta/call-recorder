@@ -27,8 +27,8 @@ android {
         applicationId = "io.github.joroizin.callrecorder"
         minSdk = 31
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.6-fork.2-test"
+        versionCode = 10
+        versionName = "1.6-fork.3-test"
     }
 
     signingConfigs {

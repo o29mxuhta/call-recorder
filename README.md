@@ -205,6 +205,12 @@ The microphone (standard quality) recording still runs alongside as a safety net
 the app keeps the high quality recording if it is complete and contains the other person, and
 otherwise keeps the standard quality one, so turning high quality on cannot cost you a recording.
 
+Some calls arrive as phone calls but are not on the telephony audio, such as Wi-Fi calling on
+some phones. Android runs those in the "in communication" audio mode. Myna leaves the telephony
+audio alone for as long as a phone call is in that mode: on at least one phone (a Galaxy S23
+Ultra) opening it then also silences the microphone recording. Such a call is recorded the way
+internet calls are, and in standard quality if that does not work.
+
 In the source code the high quality path is called "direct" (`DirectRecorder`, `Source.DIRECT`),
 the name it had before it was renamed in the app.
 
@@ -389,9 +395,10 @@ service is still enabled (Android turns it off if the app is force-stopped).
 
 **A call was recorded in standard quality although high quality is on.** The log says why on the
 lines starting with `high quality:` — Shizuku not running, the call audio could not be opened,
-or the capture never heard the other person (some call types, such as Wi-Fi calling on certain
-phones, are not routed where the shell user can read them). In all of these cases the low
-quality recording is kept.
+the call was not on the phone's call audio (`on hold` or `stopped` in the log: some call types,
+such as Wi-Fi calling on certain phones, are not routed where the shell user can read them), or
+the capture never heard the other person. In all of these cases the low quality recording is
+kept.
 
 To check whether a phone exposes call audio at all, without installing Shizuku, a debug build
 contains a probe that runs the capture service over adb. Start it during a call:
