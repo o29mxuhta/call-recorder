@@ -29,11 +29,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.joroizin.callrecorder.R
 import io.github.joroizin.callrecorder.app
 import io.github.joroizin.callrecorder.data.Boost
 import io.github.joroizin.callrecorder.data.DiagLog
@@ -168,11 +170,15 @@ fun SettingsScreen(
                 modifier = Modifier.padding(horizontal = CARD_MARGIN),
             )
 
+            SectionLabel(stringResource(R.string.updater_title))
+            GroupCard { ForkUpdateSettings() }
+
             SectionLabel("Privacy")
             SectionText(
                 "Recordings are private by default. A folder you choose may be on removable " +
-                    "storage or managed by a cloud provider that can sync its contents. The app has " +
-                    "no internet permission and its private storage is excluded from cloud backup. " +
+                    "storage or managed by a cloud provider that can sync its contents. The app contacts GitHub " +
+                    "only when you check for or download an update, and sends no recordings or call details. " +
+                    "Its private storage is excluded from cloud backup. " +
                     "Uninstalling deletes recordings in private storage, not recordings in a folder " +
                     "you chose.",
             )

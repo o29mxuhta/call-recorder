@@ -24,11 +24,9 @@ class PrivacyPromisesTest {
     private val permissions: List<String> = manifest.children("uses-permission").map { it.android("name") }
 
     @Test
-    fun `the app has no internet permission`() {
-        assertFalse(
-            "The README promises that the app cannot send anything anywhere.",
-            "android.permission.INTERNET" in permissions,
-        )
+    fun `the fork does not permit cleartext network traffic`() {
+        val application = manifest.children("application").single()
+        assertEquals("false", application.android("usesCleartextTraffic"))
     }
 
     @Test
@@ -42,6 +40,8 @@ class PrivacyPromisesTest {
     @Test
     fun `the app asks for exactly the permissions the README explains`() {
         val expected = listOf(
+            "android.permission.INTERNET",
+            "android.permission.REQUEST_INSTALL_PACKAGES",
             "android.permission.RECORD_AUDIO",
             "android.permission.FOREGROUND_SERVICE",
             "android.permission.FOREGROUND_SERVICE_MICROPHONE",

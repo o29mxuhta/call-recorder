@@ -27,8 +27,8 @@ android {
         applicationId = "io.github.joroizin.callrecorder"
         minSdk = 31
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 9
+        versionName = "1.6-fork.2-test"
     }
 
     signingConfigs {
@@ -101,4 +101,5 @@ dependencies {
     implementation(libs.shizuku.provider)
 
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20250517") // JVM implementation for release catalog tests.
 }

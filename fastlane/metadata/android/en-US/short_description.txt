@@ -1,1 +1,1 @@
-Records phone calls automatically without root, with no internet permission
+Records phone calls automatically without root, with manual app updates

@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Added
+
+- Settings → App updates: check for or download a newer release after an explicit tap.
+  This adds Internet and install-request permissions. No background checks, uploads,
+  recordings or call details are sent. Android confirms installation.
+
 ### Changed
 
 - The setup checklist and the README now say that "Allow restricted settings" only appears in
