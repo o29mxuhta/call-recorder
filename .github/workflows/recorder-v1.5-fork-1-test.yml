@@ -234,10 +234,14 @@ jobs:
           shopt -s nullglob
           apks=(app/build/outputs/apk/release/*.apk)
           test "${#apks[@]}" -eq 1
-          tools="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          test -x "$tools"
-          python3 scripts/prepare-fork-update.py "${apks[0]}" --build-tools "$(dirname "$tools")" --previous-code 4 --output "$RUNNER_TEMP/recorder-verified"
-          "$tools" verify --print-certs "${apks[0]}" | grep -F 'Signer #1 certificate SHA-256 digest: 53ee8243abbaa9618581e7b8ceb39bb51cfe7c3f99f43b217af257f05e29004a'
+          build_tools="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$build_tools/apksigner" ]; then
+            sdkmanager --install 'build-tools;36.0.0'
+          fi
+          test -x "$build_tools/apksigner"
+          "$build_tools/apksigner" verify --print-certs "${apks[0]}" | grep -E '^Signer #[0-9]+ certificate SHA-256 digest: [a-fA-F0-9]{64}$'
+          python3 scripts/prepare-fork-update.py "${apks[0]}" --build-tools "$build_tools" --previous-code 4 --output "$RUNNER_TEMP/recorder-verified"
+          "$build_tools/apksigner" verify --print-certs "${apks[0]}" | grep -Fx 'Signer #1 certificate SHA-256 digest: 53ee8243abbaa9618581e7b8ceb39bb51cfe7c3f99f43b217af257f05e29004a'
           python3 - "$RUNNER_TEMP/recorder-verified/call-recorder-fork-update.json" <<'VERIFY'
           import json, sys
           data = json.load(open(sys.argv[1], encoding='utf-8'))
