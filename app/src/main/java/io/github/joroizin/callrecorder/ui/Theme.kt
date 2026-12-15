@@ -149,7 +149,7 @@ private val DarkScheme = darkColorScheme(
     surfaceContainerHighest = Color(0xFF2A3554),
 )
 
-// Figtree is bundled as one variable font file, because the app has no internet access to fetch
+// Figtree is bundled as one variable font file, so the app never needs the network to fetch
 // fonts with. Each entry below asks that file for one weight. Licence: third_party/figtree/OFL.txt.
 private fun figtree(weight: FontWeight) = Font(
     R.font.figtree,

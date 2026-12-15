@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/joroizin/myna-call-recorder/actions/workflows/ci.yml/badge.svg)](https://github.com/joroizin/myna-call-recorder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/joroizin/myna-call-recorder)](https://github.com/joroizin/myna-call-recorder/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/o29mxuhta/call-recorder?include_prereleases)](https://github.com/o29mxuhta/call-recorder/releases)
 
 **Myna is an open-source Android call recorder that works with no root and no extra app.**
 Install the APK, switch on one accessibility service, and phone calls are recorded automatically.
@@ -13,9 +13,9 @@ is an optional upgrade for clearer audio, not a requirement.
 Myna was formerly called Call Recorder. Releases up to 1.5 still carry that name, in the app and
 in the APK file name. The app ID has not changed, so newer versions install over them as updates.
 
-Recordings are saved to private storage by default. The app has **no internet permission**, and
-nothing can leave the phone unless you share it yourself. The exception is a recordings folder
-you choose in Settings: it may be on removable storage or synced by a cloud provider.
+Recordings are saved to private storage by default. The app uses the network only when you
+check for or download an update. A folder you choose in Settings may be on removable storage
+or synced by a cloud provider.
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="18%" alt="The list of recordings, grouped by day">
@@ -28,8 +28,8 @@ you choose in Settings: it may be on removable storage or synced by a cloud prov
 ## Quick start
 
 1. Download **Myna-*version*.apk** from the
-   [latest release](https://github.com/joroizin/myna-call-recorder/releases/latest).
-2. Install it. The most reliable way is from a computer: `adb install -r Myna-1.9.apk`.
+   [latest release](https://github.com/o29mxuhta/call-recorder/releases).
+2. Install it. The most reliable way is from a computer: `adb install -r Myna-1.9-fork.5.apk`.
    Installing on the phone itself also works on many devices ([details](#install)).
 3. Open the app and follow the setup checklist. It turns on the accessibility service and asks
    for the microphone.
@@ -52,7 +52,7 @@ accessibility API to be used for call recording ([why](#how-it-works)).
   call audio itself, so both sides are equally clear, also on a headset
 - Shows during every call whether it is being recorded in high or standard quality
 - Old recordings are deleted automatically after 90 days (configurable, from 1 day to forever)
-- No ads, no analytics, no network access. The only third-party code is the small open-source
+- No ads, no analytics, no background update checks. The only third-party code is the small open-source
   Shizuku client library, used for high quality recording and idle unless you turn that on
 
 > [!IMPORTANT]
@@ -250,8 +250,10 @@ with WhatsApp on a Pixel 10 Pro (Android 17). Recordings of other internet calls
 
 ## Privacy
 
-- **No network access.** The manifest does not request `android.permission.INTERNET`, so the app
-  cannot send anything anywhere.
+- **Manual updates.** The app requests `android.permission.INTERNET` to check [this fork's GitHub releases](https://github.com/o29mxuhta/call-recorder/releases) or download a verified APK, only when
+  you tap the relevant button in Settings. No recordings, call details, contact names, diagnostic
+  logs, or device identifiers are sent. GitHub receives ordinary connection data such as your IP
+  address. There are no background checks, uploads, or analytics.
 - **The accessibility service reads no screen content.** It only receives window-state events
   (the package name of the foreground app, used for per-app internet-call selection) and
   `canRetrieveWindowContent="false"`
@@ -293,14 +295,16 @@ with WhatsApp on a Pixel 10 Pro (Android 17). Recordings of other internet calls
 | Notifications | "Recording" notification with a stop button, and failure alerts | No |
 | Shizuku | High quality recording from the call audio | No |
 | Manage ongoing calls (app-op, set through Shizuku or adb) | Name, number and direction on recordings of internet calls | No |
+| Internet | Manual checks and APK downloads from GitHub | Used only for manual updates |
+| Install unknown apps | Ask Android to install an update after APK verification | No |
 
 ## Download
 
 Get the latest APK from the
-[Releases page](https://github.com/joroizin/myna-call-recorder/releases/latest). There is nothing to
+[Releases page](https://github.com/o29mxuhta/call-recorder/releases). There is nothing to
 compile. See [Install](#install) for how to get it onto the phone.
 
-Every release is signed with the same key. To check that an APK really comes from this project,
+Compatible fork releases are signed by the fixed fork key; upstream uses a separate key. To check that an APK really comes from this project,
 compare its signing certificate with the fingerprint below:
 
 ```sh
@@ -308,7 +312,7 @@ apksigner verify --print-certs Myna-1.9.apk
 ```
 
 ```
-SHA-256: c96ea60ff95c840895e416598b37290a28d0f8553f554916fb1bd95371e115bd
+SHA-256: 53ee8243abbaa9618581e7b8ceb39bb51cfe7c3f99f43b217af257f05e29004a
 ```
 
 ## Install
